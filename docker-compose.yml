@@ -1,0 +1,61 @@
+version: '3.9'
+
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: unless-stopped
+
+    environment:
+      MYSQL_DATABASE: tecnosoftware
+      MYSQL_ROOT_PASSWORD: root
+
+    ports:
+      - "3306:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  laravel:
+    build:
+      context: ./laravel-app-api
+
+    container_name: laravel_app
+
+    restart: unless-stopped
+
+    working_dir: /var/www
+
+    volumes:
+      - ./laravel-app-api:/var/www
+
+    ports:
+      - "8000:80"
+
+    depends_on:
+      - mysql
+
+    command: ["/usr/local/bin/wait-for-mysql.sh"]
+
+  react:
+    build:
+      context: ./react-app
+
+    container_name: react_app
+
+    restart: unless-stopped
+
+    working_dir: /app
+
+    volumes:
+      - ./react-app:/app
+      - /app/node_modules
+
+    ports:
+      - "5173:5173"
+
+    command: npm run dev -- --host
+
+volumes:
+  mysql_data:
